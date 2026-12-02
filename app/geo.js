@@ -6,6 +6,7 @@
 // רק חיפוש כתובת חופשית → נ"צ. חישוב המרחק עצמו (haversine × 1.3 מקדם כביש) זהה לאפליקציה.
 
 const GEOCODE_TIMEOUT_MS = 6000;
+const GEOCODE_RETRY_TIMEOUT_MS = 12000;
 
 export const FLOORS = ['קרקע', '1', '2', '3', '4', '5', '6+'];
 
@@ -64,8 +65,16 @@ const GEOCODE_PROXY_URL = 'https://us-central1-hovalot-6cf65.cloudfunctions.net/
 export async function geocode(address) {
   const query = String(address ?? '').trim();
   if (!query) return null;
+  /* 2.12 (גיא, דרך עמוס) — ניסיון חוזר אחד. בסבב 2.12 הקריאה הראשונה של הבוקר נחתכה אחרי
+     6 שניות (הפונקציה עלתה קרה), והלקוח קיבל "בדוק שהכתובות נכונות" על שתי כתובות מאומתות;
+     לחיצה שנייה עברה ב-1.5 שניות. הניסיון השני מקבל זמן ארוך יותר. */
+  return (await geocodeOnce(query, GEOCODE_TIMEOUT_MS))
+    ?? (await geocodeOnce(query, GEOCODE_RETRY_TIMEOUT_MS));
+}
+
+async function geocodeOnce(query, timeoutMs) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), GEOCODE_TIMEOUT_MS);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(GEOCODE_PROXY_URL, {
       method: 'POST',

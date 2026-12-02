@@ -173,7 +173,7 @@
   </style>
 </head>
 <body class="app-body flow-b">
-<div data-build-stamp class="build-stamp" aria-hidden="true">עודכן 27.11 · 22:01</div>
+<div data-build-stamp class="build-stamp" aria-hidden="true">עודכן 02.12 · 10:30</div>
 <script src="/version-check.js?v=97bd6b2e" defer></script>
   <!-- ⚠️ 15.9 — "דלג לתוכן המרכזי" (WCAG 2.4.1, רמה A). זהו האלמנט הממוקד
        הראשון בדף: מוסתר מהעין, מופיע בפינה ברגע שמגיעים אליו ב-Tab, ומעביר
@@ -1147,9 +1147,14 @@
     function renderSidePrice() {
       const p = computePrice();
       const lines = [];
+      // 2.12 — הכרטיס מסתכם לסה"כ: עלות בסיס ותוספות זמן/אזור היו חסרות בו, והשורות לא הסתכמו (סבב 2.12).
+      lines.push(['עלות בסיס', `₪${formatPrice(BASE_PRICE)}`]);
       lines.push([`פריטים (${p.selected.length})`, `₪${formatPrice(p.itemsSubtotal)}`]);
+      if (p.minCoreTopUp > 0) lines.push(['השלמה למחיר מינימום', `₪${formatPrice(p.minCoreTopUp)}`]);
       if (p.travelCost > 0) lines.push(['נסיעה', `₪${formatPrice(p.travelCost)}`]);
       if (p.floorSurcharge > 0) lines.push(['קומות', `₪${formatPrice(p.floorSurcharge)}`]);
+      if (p.surge) lines.push([`תוספת ${p.surge.label}`, `₪${formatPrice(p.surgeAmount)}`]);
+      if (p.regionAmount > 0) lines.push(['תוספת אזור', `₪${formatPrice(p.regionAmount)}`]);
       if (state.hasInsurance) lines.push(['ביטוח תכולה', `₪${formatPrice(p.insuranceAmount)}`]);
       if (state.hasPacking) lines.push(['אריזה', `₪${formatPrice(p.packingAmount)}`]);
       // ⚠️ ההנחה אחרי התוספות גם בכרטיס הצדדי — אותו סדר בדיוק כמו
