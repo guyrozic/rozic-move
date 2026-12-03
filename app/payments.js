@@ -17,6 +17,7 @@ import {
 import { trackThenGo, orderTypeOf } from './analytics.js';
 
 const CREATE_CHECKOUT_URL = 'https://us-central1-hovalot-6cf65.cloudfunctions.net/createGrowCheckout';
+const QA_PAYMENT_URL = 'https://us-central1-hovalot-6cf65.cloudfunctions.net/qaPayment';
 const CREATE_LOAD_GAP_CHECKOUT_URL = 'https://us-central1-hovalot-6cf65.cloudfunctions.net/createLoadGapCheckout';
 
 /** Redirects the browser to the Grow hosted payment page for this order. */
@@ -50,6 +51,27 @@ export async function startGrowCheckout(orderId, meta) {
     await trackThenGo('begin_checkout', {
       order_type: orderTypeOf(meta.serviceType), value: meta.price, currency: 'ILS', transaction_id: orderId,
     });
+  }
+  /* 3.12 (תזכיר עמוס #14) — חשבון בדיקה בלבד (`meta.isTestAccount`, מ-`users/{uid}.isTestAccount`):
+     אפשר לדלג על הדף של Grow ולשלם בתשלום בדיקה. הקישור כבר נוצר למעלה, כך ש-createGrowCheckout
+     קבע את המחיר בשרת — זה התנאי של `qaPayment`. השרת עונה רק לחשבון בדיקה ורק על הזמנה שלו,
+     כותב בדיוק מה ש-growNotify כותב ועוד `paymentMode: 'qa'`. משתמש רגיל לא רואה שום שינוי.
+     מראה `services/qaPayment.ts` באפליקציה. */
+  if (meta?.isTestAccount === true
+      && confirm('חשבון בדיקה\n\nלשלם בתשלום בדיקה (QA), בלי כרטיס ובלי חיוב?\n\nאישור = תשלום בדיקה · ביטול = דף התשלום הרגיל')) {
+    const qaToken = await auth.currentUser.getIdToken();
+    const qaRes = await fetch(QA_PAYMENT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${qaToken}` },
+      body: JSON.stringify({ id: orderId }),
+    });
+    if (!qaRes.ok) {
+      const qaData = await qaRes.json().catch(() => null);
+      throw new Error((qaData && qaData.error) || 'QA_PAYMENT_FAILED');
+    }
+    // אותו יעד כמו החזרה מ-Grow (`successUrl` ב-createGrowCheckout.ts).
+    location.href = `/payment-success.html?orderId=${encodeURIComponent(orderId)}&web=1`;
+    return;
   }
   location.href = data.url;
 }
