@@ -22,6 +22,7 @@
        ⚠️ תוספת מארח חדש (SDK, CDN, ספק) מחייבת עדכון כאן, אחרת הוא
        ייחסם בשקט יחסי. נבדק על כל הדפים: אפס הפרות. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://cdn.jsdelivr.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org https://*.googleapis.com https://*.firebasestorage.app https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.googleapis.com https://*.cloudfunctions.net https://*.firebasestorage.app https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com; frame-src https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <script type="importmap" data-module-map>{"imports":{"/app/accessibility-request.js":"/app/accessibility-request.js?v=8ab460ef","/app/account.js":"/app/account.js?v=3c347c6a","/app/address-autocomplete.js":"/app/address-autocomplete.js?v=dfbb6f8e","/app/address-map.js":"/app/address-map.js?v=6d837d30","/app/ai-chat-log.js":"/app/ai-chat-log.js?v=94a26b59","/app/ai-consent.js":"/app/ai-consent.js?v=699e4a8c","/app/ai-guest-quota.js":"/app/ai-guest-quota.js?v=b669a852","/app/ai-vision.js":"/app/ai-vision.js?v=2301527d","/app/analytics.js":"/app/analytics.js?v=a48b6403","/app/attribution.js":"/app/attribution.js?v=ad01a887","/app/auth.js":"/app/auth.js?v=b0d34c39","/app/chat.js":"/app/chat.js?v=27aea425","/app/customer-faq.js":"/app/customer-faq.js?v=a3959823","/app/data/followups.js":"/app/data/followups.js?v=e2e2bc5d","/app/data/items.js":"/app/data/items.js?v=682177e7","/app/data/packingClassification.js":"/app/data/packingClassification.js?v=d50b7b50","/app/data/packingCopy.js":"/app/data/packingCopy.js?v=f4f7e2f5","/app/data/pricelistV3.js":"/app/data/pricelistV3.js?v=ad79b6a0","/app/data/pricing-regions.js":"/app/data/pricing-regions.js?v=569d0a07","/app/data/pricing.js":"/app/data/pricing.js?v=5c072a29","/app/data/smallMoveItems.js":"/app/data/smallMoveItems.js?v=7ef9bac7","/app/extras-rules.js":"/app/extras-rules.js?v=a7f5e18e","/app/firebase.js":"/app/firebase.js?v=185f2227","/app/geo.js":"/app/geo.js?v=551de637","/app/guest-checkout.js":"/app/guest-checkout.js?v=7e90d87f","/app/heard-from.js":"/app/heard-from.js?v=14f80e2e","/app/image-resize.js":"/app/image-resize.js?v=9db50680","/app/kill-switch.js":"/app/kill-switch.js?v=dfc57a56","/app/legal.js":"/app/legal.js?v=8d640b1d","/app/measurement-state.js":"/app/measurement-state.js?v=43d7dfca","/app/measurement.js":"/app/measurement.js?v=cd656c0c","/app/offline-banner.js":"/app/offline-banner.js?v=6f42ca72","/app/order-pricing-inputs.js":"/app/order-pricing-inputs.js?v=f9b894d2","/app/orders.js":"/app/orders.js?v=e887b6d2","/app/payments.js":"/app/payments.js?v=22cc49fe","/app/pilot-banner.js":"/app/pilot-banner.js?v=40593444","/app/pilot-mode.js":"/app/pilot-mode.js?v=08d49465","/app/pricing-config.js":"/app/pricing-config.js?v=fb4169d4","/app/scan-photos.js":"/app/scan-photos.js?v=3f9ce50f","/app/service-area.js":"/app/service-area.js?v=e8a65d6e","/app/storage.js":"/app/storage.js?v=0494f108","/app/support-unread.js":"/app/support-unread.js?v=3e4792c2","/app/support.js":"/app/support.js?v=887e8845","/app/time-slot-required.js":"/app/time-slot-required.js?v=2c51d5fa","/app/users.js":"/app/users.js?v=020afc46","/support-fab.js":"/support-fab.js?v=4cc72bd0","/version-check.js":"/version-check.js?v=97bd6b2e"}}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ROZIC MOVE — סטטוס הזמנה</title>
 
@@ -60,7 +61,6 @@
     .order-number-text { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
     .share-order-btn { flex-shrink: 0; padding: 8px 16px; font-size: 0.82rem; }
     .no-charge-text { color: var(--green-dark); }
-    .favorite-btn[data-active="1"] { border-color: var(--green); color: var(--green-dark); background: var(--green-light); }
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(20,30,25,0.55);
       display: flex; align-items: flex-end; justify-content: center; z-index: 200; padding: 0;
@@ -191,7 +191,7 @@
   </style>
 </head>
 <body class="app-body flow-b">
-<div data-build-stamp class="build-stamp" aria-hidden="true">עודכן 03.12 · 11:42</div>
+<div data-build-stamp class="build-stamp" aria-hidden="true">עודכן 03.12 · 11:55</div>
 <script src="/version-check.js?v=97bd6b2e" defer></script>
   <!-- ⚠️ 15.9 — "דלג לתוכן המרכזי" (WCAG 2.4.1, רמה A). זהו האלמנט הממוקד
        הראשון בדף: מוסתר מהעין, מופיע בפינה ברגע שמגיעים אליו ב-Tab, ומעביר
@@ -292,14 +292,13 @@
   <script type="module">
     import { requireAuth } from './auth.js';
     import {
-      subscribeToOrder, cancelOrder, CancelFeeChangedError, submitCancellationReason, customerTotalOf, STATUS_LABELS,
+      subscribeToOrder, cancelOrder, CancelFeeChangedError, isOrderSlotOver, submitCancellationReason, customerTotalOf, STATUS_LABELS,
       ORDER_PROGRESS_STEPS, customerConfirmCompletion, parseItemsSummary,
       CUSTOMER_NO_SHOW_RESPONSES, respondToCustomerNoShow,
       canReportNoShow, reportDriverNoShow,
       getCancellationPolicy, formatPrice,
     } from './orders.js';
     import { getOrderDriver, formatVehicle } from './users.js';
-    import { toggleFavoriteDriver } from './account.js';
     import { PILOT_MODE, INSURANCE_ENABLED } from './pilot-mode.js';
     import { getSurgePricing } from './data/pricing.js';
     import { checkTimeSlot } from './time-slot-required.js';
@@ -595,11 +594,6 @@
       const vehicle = formatVehicle(driver);
       const verified = driver?.idVerificationStatus === 'verified';
       const phone = driver?.phone;
-      // 17.9 — מועדפים ו"דווח על בעיה": מראה canFavorite/isFavorite ו-ReportModal
-      // ב-OrderDetailsScreen.tsx. מועדפים רק אחרי השלמה (כמו באפליקציה) —
-      // לפני כן עוד אין לקוח שום בסיס לדעת אם היה שווה לסמן.
-      const canFavorite = order.status === 'completed';
-      const isFavorite = canFavorite && (authState.profile.favoriteDrivers ?? []).includes(order.driverId);
       /**
        * ⚠️ 17.9 — **האפשרות הראשונה הייתה נבחרת מראש, ולכן דיווח שנשלח
        * בלי לבחור סיבה יצא כ"לא הגיע לנקודת האיסוף".**
@@ -631,10 +625,6 @@
         ${phone
           ? `<a class="call-btn" href="tel:${esc(phone)}">התקשר למוביל — ${esc(phone)}</a>`
           : `<div class="call-btn disabled">המוביל טרם הוסיף מספר טלפון</div>`}
-        ${canFavorite ? `
-        <button type="button" class="btn btn-secondary btn-block favorite-btn" id="favorite-btn" data-active="${isFavorite ? '1' : '0'}" style="margin-top:10px;">
-          ${isFavorite ? '★ מוביל מועדף שלך' : '☆ הוסף למועדפים'}
-        </button>` : ''}
         <button type="button" class="btn-text" id="report-toggle-btn" style="margin-top:8px;">דווח על בעיה</button>
         <div id="report-form" style="display:none; margin-top:10px;">
           <div class="report-form-head">דיווח על מוביל · ${esc(name)}</div>
@@ -679,25 +669,6 @@
         document.getElementById('driver-initial')?.removeAttribute('hidden');
       });
 
-      /**
-       * מראה `toggleFavoriteDriver` — כתיבה על מסמך המשתמש שלי, לא של
-       * המוביל. `authState.profile.favoriteDrivers` מתעדכן מקומית מיד כדי
-       * שהכפתור יתהפך בלי לחכות למנוי חוזר על users/{uid}.
-       */
-      document.getElementById('favorite-btn')?.addEventListener('click', async (e) => {
-        const btn = e.currentTarget;
-        btn.disabled = true;
-        try {
-          const updated = await toggleFavoriteDriver(authState.authUser.uid, order.driverId, authState.profile.favoriteDrivers);
-          authState.profile.favoriteDrivers = updated;
-          const isFav = updated.includes(order.driverId);
-          btn.textContent = isFav ? '★ מוביל מועדף שלך' : '☆ הוסף למועדפים';
-        } catch {
-          alert('לא הצלחנו לעדכן. נסה שוב.');
-        } finally {
-          btn.disabled = false;
-        }
-      });
 
       document.getElementById('report-toggle-btn')?.addEventListener('click', () => {
         const form = document.getElementById('report-form');
@@ -859,6 +830,7 @@
          שמאלה — זה לצד זה." כשיש מוביל, שני הכרטיסים בשורה אחת (פרטים מימין, מוביל משמאל);
          בטלפון הם נערמים. בלי מוביל, כרטיס הפרטים נשאר במקומו. */
       const hasDriverCard = !!order.driverId && order.status !== 'pending';
+      const slotOver = order.status === 'pending_payment' && isOrderSlotOver(order);
       const detailsCardHtml = `
         <div class="app-card">
           <h2>פרטי ההזמנה</h2>
@@ -1010,9 +982,13 @@
 
         ${order.status === 'pending_payment' ? `
         <div class="app-card">
+          ${/* 3.12 — הזמנה שמועדה עבר לא מציעה תשלום: מוביל כבר לא יכול לקחת אותה (`slot-over` בשרת),
+                והתשלום היה נתקע. נשארת רק העריכה, שבה בוחרים מועד חדש. */''}
+          ${slotOver ? `
+          <div class="alert alert-info">מועד ההובלה חלף — צריך להזמין מחדש</div>` : `
           <div class="alert alert-info">ההזמנה נוצרה — נשאר רק לשלם כדי שמוביל יוכל לקחת אותה.</div>
           <button class="btn btn-primary btn-block" id="pay-btn">שלם עכשיו — ₪${esc(total)}</button>
-          <div id="pay-error" role="alert"></div>
+          <div id="pay-error" role="alert"></div>`}
           ${editHref ? `
           <a class="btn btn-secondary btn-block" id="edit-order-btn" href="${esc(editHref)}">ערוך את ההזמנה</a>
           <p class="form-hint">עריכה תיצור הזמנה מעודכנת, וההזמנה הזו תבוטל — בלי חיוב.</p>

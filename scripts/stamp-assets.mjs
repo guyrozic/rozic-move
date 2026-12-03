@@ -79,6 +79,29 @@ const STAMP = new Intl.DateTimeFormat('he-IL', {
 const STAMP_HTML = `<div data-build-stamp class="build-stamp" aria-hidden="true">עודכן ${STAMP}</div>`
   + `\n<script src="/version-check.js" defer></script>`;
 
+/* ⚠️ 3.12 — **מפת ייבוא: חותמת גרסה גם למודולים שמיובאים מתוך מודולים.**
+   החותמת שלמעלה חלה רק על `src=`/`href=` בדפים. `import … from './auth.js'`
+   (בתוך מודול או בסקריפט מוטבע) יצא **בלי** `?v=`, ולכן אחרי פריסה דף חדש
+   פגש מודול ישן מהמטמון (`max-age=600`) — ב-27.11 login.html נשבר על
+   "no export completePhoneProfile" עד רענון מלא. מפת הייבוא ממפה כל מודול
+   מקומי לכתובת עם ה-hash שלו, והדפדפן מחיל אותה על **כל** ייבוא בדף, כולל
+   מקוננים. אותה כתובת בדיוק כמו `src=...?v=` שלמעלה, כך שמודול אחד = מופע אחד.
+   יושבת מיד אחרי ה-CSP (חייבת לקדום לכל סקריפט מודול). */
+const moduleFiles = globSync('*.js', { cwd: ROOT }).concat(globSync('app/*.js', { cwd: ROOT }), globSync('app/data/*.js', { cwd: ROOT })).sort();
+const IMPORT_MAP = { imports: {} };
+for (const f of moduleFiles) {
+  const h = hashOf(f);
+  if (h) IMPORT_MAP.imports[`/${f}`] = `/${f}?v=${h}`;
+}
+const IMPORT_MAP_HTML = `<script type="importmap" data-module-map>${JSON.stringify(IMPORT_MAP)}</script>`;
+const IMPORT_MAP_RE = /<script type="importmap" data-module-map>[^<]*<\/script>\n?/;
+function withImportMap(html) {
+  if (IMPORT_MAP_RE.test(html)) return html.replace(IMPORT_MAP_RE, IMPORT_MAP_HTML + '\n');
+  const csp = html.match(/<meta http-equiv="Content-Security-Policy"[^>]*>\n?/i);
+  if (csp) return html.replace(csp[0], csp[0] + (csp[0].endsWith('\n') ? '' : '\n') + '  ' + IMPORT_MAP_HTML + '\n');
+  return html.replace(/(<head[^>]*>\n?)/i, `$1  ${IMPORT_MAP_HTML}\n`);
+}
+
 let changed = 0;
 const missing = [];
 let stamped = 0;
@@ -96,13 +119,18 @@ for (const page of pages) {
      חותם גם אותו — כלומר `version-check.js` מקבל סוף-סוף מבטל-מטמון
      כמו כל נכס אחר. */
   let base = src;
+  if (CHECK) {
+    if (withImportMap(src) !== src) missing.push(`${page} → מפת הייבוא`);
+  } else {
+    base = withImportMap(base);
+  }
   if (!CHECK) {
     // ⚠️ הרג'קס בולע גם את תגית הסקריפט, **כולל `?v=<hash>`** שהוסף
     // בהרצה קודמת. בלעדיו היא שוכפלה בכל הרצה (נתפס בהרצה השנייה).
     const re = /<div data-build-stamp[\s\S]*?<\/div>\n?(?:\s*<script src="\/version-check\.js(?:\?v=[a-f0-9]+)?" defer><\/script>\n?)*/;
-    base = re.test(src)
-      ? src.replace(re, STAMP_HTML + '\n')
-      : src.replace(/(<body[^>]*>\n?)/i, `$1${STAMP_HTML}\n`);
+    base = re.test(base)
+      ? base.replace(re, STAMP_HTML + '\n')
+      : base.replace(/(<body[^>]*>\n?)/i, `$1${STAMP_HTML}\n`);
     if (base !== src) stamped++;
   }
 

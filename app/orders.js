@@ -580,6 +580,19 @@ function timeZoneOffsetMs(utcMs, timeZone) {
   return asIfUtc - utcMs;
 }
 
+/**
+ * 3.12 — האם חלון הזמן של ההזמנה נגמר (שעון ישראל). מראה `isOrderSlotOver` ב-Hovalot/src/services/orders.ts
+ * ואת `slot-over` ב-acceptOrderSecure: תום החלון, ובלי חלון סוף היום. תאריך חסר או שלא נקרא → false.
+ */
+export function isOrderSlotOver(order, now = Date.now()) {
+  if (!order?.scheduledDate) return false;
+  const parts = String(order.scheduledDate).split('/').map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return false;
+  const [day, month, year] = parts;
+  const endHour = Number(order.timeSlot?.split('-')[1]?.split(':')[0]);
+  return now >= israelLocalToEpoch(year, month, day, Number.isNaN(endHour) ? 24 : endHour);
+}
+
 /** שעה מקומית ישראלית ל-epoch. מראה `israelLocalToEpoch`. */
 export function israelLocalToEpoch(year, month, day, hour) {
   let guess = Date.UTC(year, month - 1, day, hour);
