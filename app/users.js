@@ -1,28 +1,8 @@
-// Web equivalent of Hovalot's src/services/users.ts getUser() — reads a single
-// users/{uid} doc. firestore.rules allows `allow get: if isAuth()` on any user
-// doc (but not `list`), so a customer can look up the driver assigned to their
-// own order by uid — same access the app relies on for OrderDetailsScreen's
-// driver card. Kept in its own file (not orders.js) since it's a users/ read,
-// not an orders/ concern.
+// פרטי הצד השני בהזמנה (המוביל) — מראה `src/services/publicProfile.ts` באפליקציה.
+// ⚠️ 3.12 (שלב 2): לא קוראים כאן users/{uid} של משתמש אחר. המקורות הם
+// orders/{id}/private/parties ו-publicProfile/{uid} בלבד.
 import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js';
 import { db } from './firebase.js';
-
-/**
- * 25.11 (W2) — קריאת users/{uid} של משתמש אחר היא הנתיב הישן, שייסגר בחוק
- * (שלב 2). הוא נשאר רק כנפילה כשהמסמך החדש חסר. ⚠️ לפני W2 ה-catch החזיר
- * null בשקט: כשהחוק ייסגר כל כרטיס מוביל היה נעלם בלי סימן. עכשיו כל כשל
- * שאינו "אין הרשאה" נרשם בקונסולה, ו-permission-denied נרשם כאזהרה אחת.
- */
-export async function getUserProfile(uid) {
-  if (!uid) return null;
-  try {
-    const snap = await getDoc(doc(db, 'users', uid));
-    return snap.exists() ? { id: snap.id, ...snap.data() } : null;
-  } catch (e) {
-    console.warn('[users] legacy users/{uid} read failed', e?.code || e);
-    return null;
-  }
-}
 
 /** שם תצוגה ציבורי (publicProfile/{uid}, נכתב ע"י syncPublicProfile). null אם אין מסמך. */
 export async function getPublicProfile(uid) {
@@ -68,15 +48,16 @@ export async function getOrderDriver(orderId, driverUid) {
       if (e?.code !== 'permission-denied') console.warn('[users] parties read failed', e?.code || e);
     }
   }
-  return getUserProfile(driverUid);
-}
-
-/** שם מוביל לרשימות (מועדפים): publicProfile.displayName -> users.name. */
-export async function getDriverDisplayName(uid) {
-  const pub = await getPublicProfile(uid);
-  if (pub?.displayName) return pub.displayName;
-  const legacy = await getUserProfile(uid);
-  return legacy?.name || null;
+  // 3.12 — שלב 2: אין יותר נפילה ל-users/{uid} של המוביל (החוק נסגר למי שאינו המשתמש עצמו).
+  // נפילה לפרופיל הציבורי בלבד: שם ותמונה, בלי טלפון ורכב — כמו `fallbackParty` באפליקציה.
+  // נבדק 3.12: לכל 8 ההזמנות עם מוביל יש `private/parties`, כך שזה מצב קצה של שנייה אחרי שיבוץ.
+  const pub = await getPublicProfile(driverUid);
+  if (!pub) return null;
+  return {
+    id: driverUid, name: pub.displayName || '', phone: null, photoUrl: pub.photoUrl ?? null,
+    vehicleType: null, vehicleMake: null, vehicleModel: null, vehiclePlate: null,
+    idVerificationStatus: pub.idVerified === true ? 'verified' : null,
+  };
 }
 
 // Mirrors VEHICLE_LABELS + formatVehicle in Hovalot's src/constants/vehicleTypes.ts.
