@@ -14,19 +14,19 @@
       "versionSource": "app/legal.js",
       "text": {
         "path": "accessible/terms.txt",
-        "bytes": 38642,
+        "bytes": 38614,
         "blocks": 120,
-        "sourceSha256": "86ba7a3dc12416961be5b8049a70d02b3515ea77bbb83dadab2898ebe8fe118b",
-        "termsVersion": "2026-11-4",
-        "generatedAt": "2026-11-26T11:14:59.020Z"
+        "sourceSha256": "c0170fc5e551f9d03c64cb9a29d1f1fe34701aaa0f7177207d38c73a41ee8467",
+        "termsVersion": "2026-12-1",
+        "generatedAt": "2026-12-02T14:47:55.587Z"
       },
       "audio": {
         "path": "accessible/terms.mp3",
-        "bytes": 7578436,
-        "seconds": 1894.61,
-        "sourceSha256": "86ba7a3dc12416961be5b8049a70d02b3515ea77bbb83dadab2898ebe8fe118b",
-        "termsVersion": "2026-11-4",
-        "generatedAt": "2026-11-26T11:14:59.020Z"
+        "bytes": 7562971,
+        "seconds": 1890.74,
+        "sourceSha256": "c0170fc5e551f9d03c64cb9a29d1f1fe34701aaa0f7177207d38c73a41ee8467",
+        "termsVersion": "2026-12-1",
+        "generatedAt": "2026-12-02T14:47:55.587Z"
       }
     },
     "privacy": {
@@ -35,19 +35,19 @@
       "versionSource": "app/legal.js",
       "text": {
         "path": "accessible/privacy.txt",
-        "bytes": 21768,
+        "bytes": 21765,
         "blocks": 61,
         "sourceSha256": "cdf7068882aa3e468394e71e4266cbe54573e126922c650b54e3f0de0cdb6724",
-        "termsVersion": "2026-11-4",
-        "generatedAt": "2026-11-26T11:14:59.020Z"
+        "termsVersion": "2026-12-1",
+        "generatedAt": "2026-12-02T14:47:55.587Z"
       },
       "audio": {
         "path": "accessible/privacy.mp3",
-        "bytes": 4442070,
-        "seconds": 1110.52,
+        "bytes": 4438831,
+        "seconds": 1109.71,
         "sourceSha256": "cdf7068882aa3e468394e71e4266cbe54573e126922c650b54e3f0de0cdb6724",
-        "termsVersion": "2026-11-4",
-        "generatedAt": "2026-11-26T11:14:59.020Z"
+        "termsVersion": "2026-12-1",
+        "generatedAt": "2026-12-02T14:47:55.587Z"
       }
     }
   }
