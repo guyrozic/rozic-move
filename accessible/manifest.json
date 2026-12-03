@@ -17,16 +17,16 @@
         "bytes": 38614,
         "blocks": 120,
         "sourceSha256": "c0170fc5e551f9d03c64cb9a29d1f1fe34701aaa0f7177207d38c73a41ee8467",
-        "termsVersion": "2026-12-1",
-        "generatedAt": "2026-12-02T14:47:55.587Z"
+        "termsVersion": "2026-12-2",
+        "generatedAt": "2026-12-03T10:02:28.552Z"
       },
       "audio": {
         "path": "accessible/terms.mp3",
-        "bytes": 7562971,
-        "seconds": 1890.74,
+        "bytes": 7563494,
+        "seconds": 1890.87,
         "sourceSha256": "c0170fc5e551f9d03c64cb9a29d1f1fe34701aaa0f7177207d38c73a41ee8467",
-        "termsVersion": "2026-12-1",
-        "generatedAt": "2026-12-02T14:47:55.587Z"
+        "termsVersion": "2026-12-2",
+        "generatedAt": "2026-12-03T10:02:28.552Z"
       }
     },
     "privacy": {
@@ -35,19 +35,19 @@
       "versionSource": "app/legal.js",
       "text": {
         "path": "accessible/privacy.txt",
-        "bytes": 21765,
-        "blocks": 61,
-        "sourceSha256": "cdf7068882aa3e468394e71e4266cbe54573e126922c650b54e3f0de0cdb6724",
-        "termsVersion": "2026-12-1",
-        "generatedAt": "2026-12-02T14:47:55.587Z"
+        "bytes": 21453,
+        "blocks": 60,
+        "sourceSha256": "0abcc14e510ee558e06f0ac0d46b3772a3d59a1c758d521a460165f5e0213b51",
+        "termsVersion": "2026-12-2",
+        "generatedAt": "2026-12-03T10:02:28.552Z"
       },
       "audio": {
         "path": "accessible/privacy.mp3",
-        "bytes": 4438831,
-        "seconds": 1109.71,
-        "sourceSha256": "cdf7068882aa3e468394e71e4266cbe54573e126922c650b54e3f0de0cdb6724",
-        "termsVersion": "2026-12-1",
-        "generatedAt": "2026-12-02T14:47:55.587Z"
+        "bytes": 4383556,
+        "seconds": 1095.89,
+        "sourceSha256": "0abcc14e510ee558e06f0ac0d46b3772a3d59a1c758d521a460165f5e0213b51",
+        "termsVersion": "2026-12-2",
+        "generatedAt": "2026-12-03T10:02:28.552Z"
       }
     }
   }

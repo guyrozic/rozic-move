@@ -65,7 +65,7 @@ import { serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.16.0/fire
  * ⚠️ 26.11 — `2026-11-3`: תמונות הסריקה מוצגות בלוח כברירת מחדל (גיא: "שיהיה בתקנון וזהו"), וכיבוי
  * בהגדרות; הסכמת AI אחת ומפורשת במקום שלוש. מתאר את מה שקורה ואינו מוסיף חובה על המשתמש — אין הסכמה מחדש.
  */
-export const TERMS_VERSION = '2026-12-1'; // 2.12: חלוקת הקנס באי-הופעה — ראו Hovalot/src/constants/legal.ts
+export const TERMS_VERSION = '2026-12-2'; // 3.12: הוסר ספק המייל מהפרטיות — ראו Hovalot/src/constants/legal.ts
 
 /**
  * בונה את ראיית ההסכמה שמוצמדת להזמנה חדשה באתר — מראה של
