@@ -48,7 +48,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../style.css?v=ae0a0fe9">
-  <link rel="stylesheet" href="style-app.css?v=059d7a46">
+  <link rel="stylesheet" href="style-app.css?v=0be428cf">
   <!-- ⚠️ נטען אחרון בכוונה — `flow.css` דורס את `style-app.css` תחת
        `.flow-b` בלבד, כך שדף שלא טוען אותו אינו מושפע. -->
   <link rel="stylesheet" href="flow.css?v=fd6d2d86">
@@ -191,7 +191,7 @@
   </style>
 </head>
 <body class="app-body flow-b">
-<div data-build-stamp class="build-stamp" aria-hidden="true">עודכן 02.12 · 10:30</div>
+<div data-build-stamp class="build-stamp" aria-hidden="true">עודכן 03.12 · 11:42</div>
 <script src="/version-check.js?v=97bd6b2e" defer></script>
   <!-- ⚠️ 15.9 — "דלג לתוכן המרכזי" (WCAG 2.4.1, רמה A). זהו האלמנט הממוקד
        הראשון בדף: מוסתר מהעין, מופיע בפינה ברגע שמגיעים אליו ב-Tab, ומעביר
@@ -773,7 +773,7 @@
       const cancellable = ['draft', 'pending_pricing', 'pending_payment', 'pending', 'assigned', 'en_route'].includes(order.status);
       const total = customerTotalOf(order);
       const manualItems = order.manualPricingItems ?? [];
-      const isActive = order.status === 'assigned' || order.status === 'en_route' || order.status === 'in_progress';
+      const isActive = order.status === 'assigned' || order.status === 'en_route' || order.status === 'unloading' || order.status === 'in_progress';
       const stepIndex = ORDER_PROGRESS_STEPS.findIndex(s => s.status === order.status);
       const canRate = order.status === 'completed' && typeof order.driverRating !== 'number';
       // הועתק מילה במילה מ-`canTip` ב-OrderDetailsScreen.tsx:
@@ -855,6 +855,68 @@
         ? `${EDIT_PAGES[order.serviceType]}?edit=${encodeURIComponent(order.id)}`
         : null;
 
+      /* 3.12 (גיא): "את פרטי ההזמנה תעשה בריבוע איפה שנמצא הריבוע 'המוביל שלך', ואת המוביל שלך תיקח
+         שמאלה — זה לצד זה." כשיש מוביל, שני הכרטיסים בשורה אחת (פרטים מימין, מוביל משמאל);
+         בטלפון הם נערמים. בלי מוביל, כרטיס הפרטים נשאר במקומו. */
+      const hasDriverCard = !!order.driverId && order.status !== 'pending';
+      const detailsCardHtml = `
+        <div class="app-card">
+          <h2>פרטי ההזמנה</h2>
+          ${order.fromAddress ? `<div class="price-line"><span>מוצא</span><span>${esc(order.fromAddress)}</span></div>` : ''}
+          ${order.toAddress ? `<div class="price-line"><span>יעד</span><span>${esc(order.toAddress)}</span></div>` : ''}
+          ${order.scheduledDate ? `<div class="price-line"><span>תאריך</span><span>${esc(order.scheduledDate)}${order.timeSlot ? ' · ' + esc(order.timeSlot) : ''}</span></div>` : ''}
+          ${order.scheduledDate ? `<button type="button" class="btn-text calendar-btn" id="calendar-btn" style="padding:0; margin-bottom:8px;">הוסף ליומן</button>
+          <div id="calendar-links" style="display:none;"></div>` : ''}
+          ${order.notes ? `<div class="note-line"><span class="note-label">הערות</span><span class="note-body">${esc(order.notes)}</span></div>` : ''}
+          ${INSURANCE_ENABLED && order.hasInsurance && order.insuranceAmount > 0 ? `<div class="price-line discount"><span>כולל ביטוח תכולה</span><span>₪${esc(order.insuranceAmount)}</span></div>` : ''}
+          ${order.packingService && order.packingServicePrice > 0 ? `<div class="price-line discount"><span>כולל שירות אריזה</span><span>₪${esc(order.packingServicePrice)}</span></div>` : ''}
+          ${order.craneNeeded ? `<div class="price-line discount"><span>נדרש מנוף — קומה ${esc(order.craneFloor ?? '')}</span><span>${order.craneCost ? `₪${esc(order.craneCost)}` : ''}</span></div>` : ''}
+          ${order.craneNeeded && order.craneItems?.length ? `<div class="price-line"><span>פריטים למנוף</span><span>${esc(order.craneItems.join(', '))}</span></div>` : ''}
+          ${cancelledNoCharge ? `
+          <div class="price-line"><span>מחיר ההזמנה</span><span>₪${esc(total)}</span></div>
+          <div class="price-total"><span>חיוב</span><strong class="no-charge-text">לא בוצע חיוב</strong></div>
+          ` : `
+          ${/* ⚠️ 17.9 — 'סה"כ' היה 'מחיר סופי' באפליקציה, וההבדל מכוון שם:
+                שלוש התוויות נבחרו ב-11.9 בדיוק כדי להבחין בין כוונה לעובדה
+                (ראו ההערה הארוכה ב-OrderDetailsScreen.tsx) — 'לתשלום' לפני
+                שנגבה, 'שולם' על הזמנה שבוטלה אחרי תשלום, ו'מחיר סופי' רק
+                כשבאמת נגבה. 'סה"כ' סתמי מחק את ההבחנה במקום שבו היא כן
+                נכונה. הענף של `pending_pricing` הוא תוספת של האתר ונשאר:
+                הוא מחוזק ע"י ההסבר שמעליו ("הסכום למטה הוא ביניים"). */''}
+          <div class="price-total"><span>${
+            order.status === 'pending_pricing' ? 'סה"כ עד כה'
+              : order.status === 'cancelled' ? 'שולם'
+              : !wasCharged ? 'לתשלום'
+              : 'מחיר סופי'
+          }</span><strong>₪${esc(total)}</strong></div>
+          `}
+          ${order.growInvoiceUrl ? `
+          <a class="invoice-link-row" href="${esc(order.growInvoiceUrl)}" target="_blank" rel="noopener">
+            📄 ${order.growInvoiceNumber ? `חשבונית מס ${esc(order.growInvoiceNumber)}` : 'צפה בחשבונית'}
+          </a>` : ''}
+          ${/* ⚠️ 24.9 — חשבונית **נפרדת** לתוספת הפריטים, ולא דריסה של
+                זו שמעליה. שתי עסקאות נפרדות ב-Grow, שני מסמכים — ראו
+                `FIELD_TARGETS` ב-`functions/src/growInvoiceNotify.ts`.
+                בלי השורה הזאת המסמך נכתב על ההזמנה ואיש לא רואה אותו. */''}
+          ${order.loadGapInvoiceUrl ? `
+          <a class="invoice-link-row" href="${esc(order.loadGapInvoiceUrl)}" target="_blank" rel="noopener">
+            📄 ${order.loadGapInvoiceNumber ? `חשבונית תוספת פריטים ${esc(order.loadGapInvoiceNumber)}` : 'חשבונית תוספת פריטים'}
+          </a>` : ''}
+          ${cancelledNoCharge ? `<p class="form-hint">ההזמנה בוטלה לפני שבוצע תשלום — לא נגבה ממך כסף, ואין מה להחזיר.</p>` : ''}
+          ${order.paymentMethod && !cancelledNoCharge ? `<div class="price-line"><span>${wasCharged ? 'אמצעי תשלום' : 'אמצעי התשלום שנבחר'}</span><span>${esc(PAYMENT_LABELS[order.paymentMethod] ?? order.paymentMethod)}</span></div>` : ''}
+          ${INSURANCE_ENABLED && order.hasInsurance && !PILOT_MODE && (order.insuranceAmount ?? 0) > 0 ? `
+          <button type="button" class="btn btn-secondary btn-block" id="insurance-cert-btn" style="margin-top:10px;">הצג אישור ביטוח ROZIC GUARD</button>` : ''}
+          ${order.hasInsurance && (!INSURANCE_ENABLED || PILOT_MODE || (order.insuranceAmount ?? 0) === 0) ? `
+          <div class="price-line"><span>ביטוח תכולה</span><span>לא פעיל, ואין כיסוי ביטוחי מטעם ROZIC MOVE</span></div>` : ''}
+          ${order.tipAmount > 0 ? `<div class="price-line discount"><span>טיפ למוביל</span><span>₪${esc(order.tipAmount)}</span></div>` : ''}
+          ${order.cancellationFee > 0 ? `<div class="price-line"><span>דמי ביטול</span><span>₪${esc(order.cancellationFee)}</span></div>` : ''}
+          ${order.status === 'cancelled' && typeof order.refundDue === 'number' && order.refundDue > 0 ? `
+          <div class="price-line discount"><span>${order.refundStatus === 'paid' ? 'הוחזר לך' : 'יוחזר לך'}</span><span>₪${esc(order.refundDue)}</span></div>
+          ${order.refundStatus !== 'paid' ? `<p class="form-hint">ההחזר מבוצע ידנית ע"י הצוות ויכול לקחת עד 5 ימי עסקים.</p>` : ''}
+          ` : ''}
+        </div>
+`;
+
       contentEl.innerHTML = `
         <div class="app-card">
           <div class="order-title-row">
@@ -869,9 +931,12 @@
 
         ${order.status === 'pending' ? renderSearchingCard() : ''}
 
-        ${order.driverId && order.status !== 'pending' ? `
-        <div class="app-card driver-card" id="driver-card">
-          <div class="center-loading"><span class="spinner"></span></div>
+        ${hasDriverCard ? `
+        <div class="status-pair">
+          ${detailsCardHtml}
+          <div class="app-card driver-card" id="driver-card">
+            <div class="center-loading"><span class="spinner"></span></div>
+          </div>
         </div>` : ''}
 
         ${order.status === 'in_progress' && order.driverConfirmedCompletion ? `
@@ -954,61 +1019,7 @@
           ` : ''}
         </div>` : ''}
 
-        <div class="app-card">
-          <h2>פרטי ההזמנה</h2>
-          ${order.fromAddress ? `<div class="price-line"><span>מוצא</span><span>${esc(order.fromAddress)}</span></div>` : ''}
-          ${order.toAddress ? `<div class="price-line"><span>יעד</span><span>${esc(order.toAddress)}</span></div>` : ''}
-          ${order.scheduledDate ? `<div class="price-line"><span>תאריך</span><span>${esc(order.scheduledDate)}${order.timeSlot ? ' · ' + esc(order.timeSlot) : ''}</span></div>` : ''}
-          ${order.scheduledDate ? `<button type="button" class="btn-text calendar-btn" id="calendar-btn" style="padding:0; margin-bottom:8px;">הוסף ליומן</button>
-          <div id="calendar-links" style="display:none;"></div>` : ''}
-          ${order.notes ? `<div class="note-line"><span class="note-label">הערות</span><span class="note-body">${esc(order.notes)}</span></div>` : ''}
-          ${INSURANCE_ENABLED && order.hasInsurance && order.insuranceAmount > 0 ? `<div class="price-line discount"><span>כולל ביטוח תכולה</span><span>₪${esc(order.insuranceAmount)}</span></div>` : ''}
-          ${order.packingService && order.packingServicePrice > 0 ? `<div class="price-line discount"><span>כולל שירות אריזה</span><span>₪${esc(order.packingServicePrice)}</span></div>` : ''}
-          ${order.craneNeeded ? `<div class="price-line discount"><span>נדרש מנוף — קומה ${esc(order.craneFloor ?? '')}</span><span>${order.craneCost ? `₪${esc(order.craneCost)}` : ''}</span></div>` : ''}
-          ${order.craneNeeded && order.craneItems?.length ? `<div class="price-line"><span>פריטים למנוף</span><span>${esc(order.craneItems.join(', '))}</span></div>` : ''}
-          ${cancelledNoCharge ? `
-          <div class="price-line"><span>מחיר ההזמנה</span><span>₪${esc(total)}</span></div>
-          <div class="price-total"><span>חיוב</span><strong class="no-charge-text">לא בוצע חיוב</strong></div>
-          ` : `
-          ${/* ⚠️ 17.9 — 'סה"כ' היה 'מחיר סופי' באפליקציה, וההבדל מכוון שם:
-                שלוש התוויות נבחרו ב-11.9 בדיוק כדי להבחין בין כוונה לעובדה
-                (ראו ההערה הארוכה ב-OrderDetailsScreen.tsx) — 'לתשלום' לפני
-                שנגבה, 'שולם' על הזמנה שבוטלה אחרי תשלום, ו'מחיר סופי' רק
-                כשבאמת נגבה. 'סה"כ' סתמי מחק את ההבחנה במקום שבו היא כן
-                נכונה. הענף של `pending_pricing` הוא תוספת של האתר ונשאר:
-                הוא מחוזק ע"י ההסבר שמעליו ("הסכום למטה הוא ביניים"). */''}
-          <div class="price-total"><span>${
-            order.status === 'pending_pricing' ? 'סה"כ עד כה'
-              : order.status === 'cancelled' ? 'שולם'
-              : !wasCharged ? 'לתשלום'
-              : 'מחיר סופי'
-          }</span><strong>₪${esc(total)}</strong></div>
-          `}
-          ${order.growInvoiceUrl ? `
-          <a class="invoice-link-row" href="${esc(order.growInvoiceUrl)}" target="_blank" rel="noopener">
-            📄 ${order.growInvoiceNumber ? `חשבונית מס ${esc(order.growInvoiceNumber)}` : 'צפה בחשבונית'}
-          </a>` : ''}
-          ${/* ⚠️ 24.9 — חשבונית **נפרדת** לתוספת הפריטים, ולא דריסה של
-                זו שמעליה. שתי עסקאות נפרדות ב-Grow, שני מסמכים — ראו
-                `FIELD_TARGETS` ב-`functions/src/growInvoiceNotify.ts`.
-                בלי השורה הזאת המסמך נכתב על ההזמנה ואיש לא רואה אותו. */''}
-          ${order.loadGapInvoiceUrl ? `
-          <a class="invoice-link-row" href="${esc(order.loadGapInvoiceUrl)}" target="_blank" rel="noopener">
-            📄 ${order.loadGapInvoiceNumber ? `חשבונית תוספת פריטים ${esc(order.loadGapInvoiceNumber)}` : 'חשבונית תוספת פריטים'}
-          </a>` : ''}
-          ${cancelledNoCharge ? `<p class="form-hint">ההזמנה בוטלה לפני שבוצע תשלום — לא נגבה ממך כסף, ואין מה להחזיר.</p>` : ''}
-          ${order.paymentMethod && !cancelledNoCharge ? `<div class="price-line"><span>${wasCharged ? 'אמצעי תשלום' : 'אמצעי התשלום שנבחר'}</span><span>${esc(PAYMENT_LABELS[order.paymentMethod] ?? order.paymentMethod)}</span></div>` : ''}
-          ${INSURANCE_ENABLED && order.hasInsurance && !PILOT_MODE && (order.insuranceAmount ?? 0) > 0 ? `
-          <button type="button" class="btn btn-secondary btn-block" id="insurance-cert-btn" style="margin-top:10px;">הצג אישור ביטוח ROZIC GUARD</button>` : ''}
-          ${order.hasInsurance && (!INSURANCE_ENABLED || PILOT_MODE || (order.insuranceAmount ?? 0) === 0) ? `
-          <div class="price-line"><span>ביטוח תכולה</span><span>לא פעיל, ואין כיסוי ביטוחי מטעם ROZIC MOVE</span></div>` : ''}
-          ${order.tipAmount > 0 ? `<div class="price-line discount"><span>טיפ למוביל</span><span>₪${esc(order.tipAmount)}</span></div>` : ''}
-          ${order.cancellationFee > 0 ? `<div class="price-line"><span>דמי ביטול</span><span>₪${esc(order.cancellationFee)}</span></div>` : ''}
-          ${order.status === 'cancelled' && typeof order.refundDue === 'number' && order.refundDue > 0 ? `
-          <div class="price-line discount"><span>${order.refundStatus === 'paid' ? 'הוחזר לך' : 'יוחזר לך'}</span><span>₪${esc(order.refundDue)}</span></div>
-          ${order.refundStatus !== 'paid' ? `<p class="form-hint">ההחזר מבוצע ידנית ע"י הצוות ויכול לקחת עד 5 ימי עסקים.</p>` : ''}
-          ` : ''}
-        </div>
+        ${hasDriverCard ? '' : detailsCardHtml}
 
         ${renderItemsSection(order)}
         ${renderManualPricingSection(manualItems)}

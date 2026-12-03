@@ -70,6 +70,8 @@ export const STATUS_LABELS = {
   pending: 'מחפשים מוביל',
   assigned: 'מוביל שובץ',
   en_route: 'המוביל בדרך אליך',
+  // 3.12: `unloading` (המוביל הגיע ובודק פריטים, מ-21.9 באפליקציה) לא היה מוכר באתר — התג הציג "unloading" באנגלית.
+  unloading: 'המוביל אצלך, בודק את הפריטים',
   in_progress: 'המוביל מבצע את ההובלה',
   completed: 'ההובלה הושלמה',
   cancelled: 'בוטלה',
@@ -83,8 +85,8 @@ export const STATUS_LABELS = {
  * אחרי תשלום) הוא מה שמגדיר "יש הזמנה פעילה" בשביל נעילת מתג ההתראות
  * ב-settings.html — אותה הבחנה בדיוק כמו ProfileScreen/OrdersScreen באפליקציה.
  */
-export const OPEN_CUSTOMER_STATUSES = ['pending_pricing', 'pending_payment', 'pending', 'assigned', 'en_route', 'in_progress'];
-export const ACTIVE_CUSTOMER_STATUSES = ['pending', 'assigned', 'en_route', 'in_progress'];
+export const OPEN_CUSTOMER_STATUSES = ['pending_pricing', 'pending_payment', 'pending', 'assigned', 'en_route', 'unloading', 'in_progress'];
+export const ACTIVE_CUSTOMER_STATUSES = ['pending', 'assigned', 'en_route', 'unloading', 'in_progress'];
 export const HISTORY_STATUSES = ['completed', 'cancelled'];
 
 /**
@@ -354,6 +356,7 @@ export const ORDER_PROGRESS_STEPS = [
   { status: 'pending', label: 'מחפשים מוביל' },
   { status: 'assigned', label: 'מוביל שובץ' },
   { status: 'en_route', label: 'המוביל בדרך אליך' },
+  { status: 'unloading', label: 'המוביל בודק את הפריטים' },
   { status: 'in_progress', label: 'המוביל מבצע את ההובלה' },
   { status: 'completed', label: 'ההובלה הושלמה' },
 ];
@@ -1058,7 +1061,7 @@ export async function respondToCustomerNoShow(orderId, response) {
  * תפוס בקובץ הזה. זו הייתה הכרזה כפולה שמפילה את **כל** דף שמייבא את
  * המודול, לא רק את המחיקה.
  */
-const DELETION_BLOCKING_DRIVER_STATUSES = ['assigned', 'en_route', 'in_progress'];
+const DELETION_BLOCKING_DRIVER_STATUSES = ['assigned', 'en_route', 'unloading', 'in_progress'];
 
 export async function hasActiveOrders(uid) {
   const [asDriver, asCustomer] = await Promise.all([

@@ -661,6 +661,7 @@
 .status-badge.pending          { background: var(--green-tint); border: 1px solid var(--green-line); color: var(--green-ink); }
 .status-badge.assigned,
 .status-badge.en_route,
+.status-badge.unloading,
 .status-badge.in_progress     { background: var(--green-light); color: var(--green-dark); }
 .status-badge.completed       { background: #E9E9E9; color: var(--text-plain); }
 .status-badge.cancelled       { background: #FCE9E9; color: var(--danger); }
@@ -1417,3 +1418,8 @@
 .ai-consent-note { color: var(--text-mid); }
 .ai-consent-link { display: inline-block; font-size: 0.85rem; font-weight: 700; color: var(--green-ink); margin-bottom: 14px; }
 .ai-consent-actions { display: flex; flex-direction: column; gap: 8px; }
+
+/* 3.12 (גיא) — פרטי ההזמנה והמוביל שלך זה לצד זה. ב-RTL הילד הראשון (הפרטים) מימין. */
+.status-pair { display: grid; grid-template-columns: 1fr; gap: 18px; margin-bottom: 18px; align-items: start; }
+.status-pair > .app-card { margin-bottom: 0; }
+@media (min-width: 720px) { .status-pair { grid-template-columns: 1fr 1fr; } }
