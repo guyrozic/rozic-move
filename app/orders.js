@@ -138,6 +138,16 @@ function computeInitialOrderStatus(manualPricingItems) {
  * הזמנה בלי `private/contact` פירושה מוביל משובץ שאין לו כתובת לנסוע
  * אליה, ולכן אסור ששתי הכתיבות ייפרדו לשתי בקשות נפרדות.
  */
+/**
+ * 8.12 (פאנל הדמה, P23) — ההערה למוביל ("קוד לבניין", "הכלב בחצר") עוברת
+ * מהמסמך הראשי, שהלוח חושף לכל מוביל מאומת לפני שיבוץ, אל `private/contact`.
+ * תאום ל-`orderContactOf` באפליקציה. המפתח נכתב רק כשיש טקסט (תקרה 1000 בחוק).
+ */
+function privateNotesField(notes) {
+  const n = typeof notes === 'string' ? notes.trim().slice(0, 1000) : '';
+  return n ? { notes: n } : {};
+}
+
 export async function createOrder(input) {
   const ref = doc(collection(db, 'orders'));
   // "איך שמעת עלינו?" — הקוד וה-src בלבד (heard-from.js). לא זורק.
@@ -167,7 +177,7 @@ export async function createOrder(input) {
     toStreet: input.toStreet ?? null,
     scheduledDate: input.scheduledDate ?? null,
     timeSlot: input.timeSlot ?? null,
-    notes: input.notes ?? null,
+    // 8.12 (P23) — `notes` לא נכתב כאן יותר; ראו `privateNotesField`.
     itemsSummary: input.itemsSummary ?? null,
     price: input.price,
     /**
@@ -243,6 +253,7 @@ export async function createOrder(input) {
     fromLng: input.fromLng ?? null,
     toLat: input.toLat ?? null,
     toLng: input.toLng ?? null,
+    ...privateNotesField(input.notes),
   });
   await batch.commit();
   return ref.id;
@@ -332,6 +343,8 @@ export async function getOrderWithContact(orderId) {
     fromLng: c.fromLng ?? order.fromLng ?? null,
     toLat: c.toLat ?? order.toLat ?? null,
     toLng: c.toLng ?? order.toLng ?? null,
+    // 8.12 (P23) — הזמנה ישנה נושאת את ההערה על המסמך הראשי.
+    notes: c.notes ?? order.notes ?? null,
   };
 }
 
@@ -864,7 +877,7 @@ export async function saveDraftOrder(customerId, serviceType, step, payload, dra
        ערכים שרפה את תקציב הביטויים של Firestore ודחתה 48 פעולות
        לגיטימיות. */
     scheduledDate: null, timeSlot: null,
-    notes: null, itemsSummary: null, price: 0, status: 'draft',
+    itemsSummary: null, price: 0, status: 'draft',
     createdAt: serverTimestamp(),
     draftServiceType: serviceType, draftPayload: payload, draftStep: step,
     draftUpdatedAt: serverTimestamp(), draftReminderSent: false,
@@ -972,7 +985,7 @@ export async function promoteDraftToOrder(orderId, finalFields) {
     toStreet: finalFields.toStreet ?? null,
     scheduledDate: finalFields.scheduledDate ?? null,
     timeSlot: finalFields.timeSlot ?? null,
-    notes: finalFields.notes ?? null,
+    // 8.12 (P23) — `notes` לא נכתב כאן יותר; ראו `privateNotesField`.
     itemsSummary: finalFields.itemsSummary ?? null,
     price: finalFields.price,
     // ראו createOrder — אותם קלטי תמחור גם במסלול קידום הטיוטה.
@@ -1015,6 +1028,7 @@ export async function promoteDraftToOrder(orderId, finalFields) {
     fromLng: finalFields.fromLng ?? null,
     toLat: finalFields.toLat ?? null,
     toLng: finalFields.toLng ?? null,
+    ...privateNotesField(finalFields.notes),
   });
   await batch.commit();
 }
