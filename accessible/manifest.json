@@ -14,19 +14,19 @@
       "versionSource": "app/legal.js",
       "text": {
         "path": "accessible/terms.txt",
-        "bytes": 38614,
+        "bytes": 38602,
         "blocks": 120,
-        "sourceSha256": "c0170fc5e551f9d03c64cb9a29d1f1fe34701aaa0f7177207d38c73a41ee8467",
+        "sourceSha256": "4414de10e36977187ea5aed36d91418d49069bd18ed4114e4977304df291f033",
         "termsVersion": "2026-12-2",
-        "generatedAt": "2026-12-03T10:02:28.552Z"
+        "generatedAt": "2026-12-10T21:13:47.486Z"
       },
       "audio": {
         "path": "accessible/terms.mp3",
-        "bytes": 7563494,
-        "seconds": 1890.87,
-        "sourceSha256": "c0170fc5e551f9d03c64cb9a29d1f1fe34701aaa0f7177207d38c73a41ee8467",
+        "bytes": 7560986,
+        "seconds": 1890.25,
+        "sourceSha256": "4414de10e36977187ea5aed36d91418d49069bd18ed4114e4977304df291f033",
         "termsVersion": "2026-12-2",
-        "generatedAt": "2026-12-03T10:02:28.552Z"
+        "generatedAt": "2026-12-10T21:13:47.486Z"
       }
     },
     "privacy": {
