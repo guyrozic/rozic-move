@@ -1260,6 +1260,15 @@
             appliedItems.push(it);
           }
         }
+        // 10.12 (פאנל הדמה, P49) — שאלת גודל על פריט שכבר ברשימה הופכת ל"נוסף או אותו אחד". תאום לדף הדירה.
+        if (isTopUpScan) result.questions = result.questions.filter(q => {
+          const onHand = q.options.find(o => o.itemKey && (state.items[o.itemKey] || 0) > 0);
+          if (!onHand) return true;
+          if (!dupCheckQuestions.some(d => d.options[0].itemKey === onHand.itemKey)) {
+            dupCheckQuestions.push(buildDuplicateCheckQuestion(onHand.itemKey, onHand.qty, findItemAnywhere(onHand.itemKey)?.label || onHand.label));
+          }
+          return false;
+        });
         // 17.9 — עובר דרך applyAIItemChanges: קודם לכן זה כתב ישירות ל-state.items
         // בלי לבדוק את תקרת נפח הטנדר (ראו applyWithinCapacity ב-data/smallMoveItems.js
         // ותזכיר 60.4 — הכפתורים הידניים כבר בדקו את זה, נתיבי ה-AI לא).
@@ -1632,6 +1641,10 @@
         const result = await chatAddItemsWithCatalog(AI_CATALOG, 'ההובלה', currentQuantities, message, historyForPrompt);
         applyAIItemChanges(result.items, { channel: 'chat' });
         if (result.freeItems.length > 0) result.freeItems.forEach(applyFreeItem);
+        // 10.12 (פאנל הדמה, P50) — מי שכתב "עם מזרון" קיבל מזרון ואחר כך נשאל עליו. תאום ל-AIItemChat.
+        if (result.items.some(i => i.action !== 'remove' && i.itemKey.startsWith('mattress_'))) {
+          result.questions = result.questions.filter(q => !hasMattressOptions(q));
+        }
         pendingQuestions = pendingQuestions.concat(result.questions);
         chatHistory.push({ role: 'assistant', text: buildChatAutoReply(result) });
         renderQuestions();
@@ -2042,6 +2055,18 @@
     document.getElementById('to-floor').addEventListener('change', syncElevatorVisibility);
     syncElevatorVisibility();
 
+    // 10.12 (פאנל הדמה, P53) — הסיכום החי קרא את הקומה והמעלית רק בלחיצה על "המשך", ולכן הסה"כ קפץ
+    // בין שלב 3 לסיכום. עכשיו כל שינוי בהן מתעדכן מיד בכרטיס ובפס התחתון.
+    for (const id of ['from-floor', 'to-floor', 'from-elevator', 'to-elevator']) {
+      document.getElementById(id).addEventListener('change', () => {
+        state.fromFloor = document.getElementById('from-floor').value;
+        state.toFloor = document.getElementById('to-floor').value;
+        state.fromElevator = document.getElementById('from-elevator').value === '1';
+        state.toElevator = document.getElementById('to-elevator').value === '1';
+        renderSidePrice();
+      });
+    }
+
     // ⚠️ 16.9 — רכיב כתובת ברמת האפליקציה (0.2). ראו address-autocomplete.js.
     mountAddressField({ prefix: 'from-address', authState });
     mountAddressField({ prefix: 'to-address', authState });
@@ -2410,7 +2435,7 @@
       renderRecap();
       const p = computePrice();
       track('price_shown', { order_type: 'small_move', value: p.totalPrice, currency: 'ILS' }, 'price_shown');
-      document.getElementById('packing-price-label').textContent = `(+₪${p.packingCalc.total})`;
+      document.getElementById('packing-price-label').textContent = `(+₪${formatPrice(p.packingCalc.total)})`;
 
       const lines = [];
       /**

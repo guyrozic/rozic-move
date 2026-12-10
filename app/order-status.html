@@ -561,7 +561,7 @@
               <div class="manual-item-row">
                 <span class="manual-item-label">${esc(mi.label)} × ${esc(mi.qty)}</span>
                 <span class="manual-item-price ${mi.price !== undefined ? 'priced' : 'pending'}">${
-                  mi.price !== undefined ? `✓ ₪${esc(mi.price)}` : 'ממתין לתמחור'
+                  mi.price !== undefined ? `✓ ₪${formatPrice(mi.price)}` : 'ממתין לתמחור'
                 }</span>
               </div>
               ${mi.description ? `<p class="manual-item-desc">${esc(mi.description)}</p>` : ''}
@@ -856,12 +856,12 @@
           ${order.scheduledDate ? `<button type="button" class="btn-text calendar-btn" id="calendar-btn" style="padding:0; margin-bottom:8px;">הוסף ליומן</button>
           <div id="calendar-links" style="display:none;"></div>` : ''}
           ${order.notes ? `<div class="note-line"><span class="note-label">הערות</span><span class="note-body">${esc(order.notes)}</span></div>` : ''}
-          ${INSURANCE_ENABLED && order.hasInsurance && order.insuranceAmount > 0 ? `<div class="price-line discount"><span>כולל ביטוח תכולה</span><span>₪${esc(order.insuranceAmount)}</span></div>` : ''}
-          ${order.packingService && order.packingServicePrice > 0 ? `<div class="price-line discount"><span>כולל שירות אריזה</span><span>₪${esc(order.packingServicePrice)}</span></div>` : ''}
-          ${order.craneNeeded ? `<div class="price-line discount"><span>נדרש מנוף — קומה ${esc(order.craneFloor ?? '')}</span><span>${order.craneCost ? `₪${esc(order.craneCost)}` : ''}</span></div>` : ''}
+          ${INSURANCE_ENABLED && order.hasInsurance && order.insuranceAmount > 0 ? `<div class="price-line discount"><span>כולל ביטוח תכולה</span><span>₪${formatPrice(order.insuranceAmount)}</span></div>` : ''}
+          ${order.packingService && order.packingServicePrice > 0 ? `<div class="price-line discount"><span>כולל שירות אריזה</span><span>₪${formatPrice(order.packingServicePrice)}</span></div>` : ''}
+          ${order.craneNeeded ? `<div class="price-line discount"><span>נדרש מנוף — קומה ${esc(order.craneFloor ?? '')}</span><span>${order.craneCost ? `₪${formatPrice(order.craneCost)}` : ''}</span></div>` : ''}
           ${order.craneNeeded && order.craneItems?.length ? `<div class="price-line"><span>פריטים למנוף</span><span>${esc(order.craneItems.join(', '))}</span></div>` : ''}
           ${cancelledNoCharge ? `
-          <div class="price-line"><span>מחיר ההזמנה</span><span>₪${esc(total)}</span></div>
+          <div class="price-line"><span>מחיר ההזמנה</span><span>₪${formatPrice(total)}</span></div>
           <div class="price-total"><span>חיוב</span><strong class="no-charge-text">לא בוצע חיוב</strong></div>
           ` : `
           ${/* ⚠️ 17.9 — 'סה"כ' היה 'מחיר סופי' באפליקציה, וההבדל מכוון שם:
@@ -876,7 +876,7 @@
               : order.status === 'cancelled' ? 'שולם'
               : !wasCharged ? 'לתשלום'
               : 'מחיר סופי'
-          }</span><strong>₪${esc(total)}</strong></div>
+          }</span><strong>₪${formatPrice(total)}</strong></div>
           `}
           ${order.growInvoiceUrl ? `
           <a class="invoice-link-row" href="${esc(order.growInvoiceUrl)}" target="_blank" rel="noopener">
@@ -896,10 +896,10 @@
           <button type="button" class="btn btn-secondary btn-block" id="insurance-cert-btn" style="margin-top:10px;">הצג אישור ביטוח ROZIC GUARD</button>` : ''}
           ${order.hasInsurance && (!INSURANCE_ENABLED || PILOT_MODE || (order.insuranceAmount ?? 0) === 0) ? `
           <div class="price-line"><span>ביטוח תכולה</span><span>לא פעיל, ואין כיסוי ביטוחי מטעם ROZIC MOVE</span></div>` : ''}
-          ${order.tipAmount > 0 ? `<div class="price-line discount"><span>טיפ למוביל</span><span>₪${esc(order.tipAmount)}</span></div>` : ''}
-          ${order.cancellationFee > 0 ? `<div class="price-line"><span>דמי ביטול</span><span>₪${esc(order.cancellationFee)}</span></div>` : ''}
+          ${order.tipAmount > 0 ? `<div class="price-line discount"><span>טיפ למוביל</span><span>₪${formatPrice(order.tipAmount)}</span></div>` : ''}
+          ${order.cancellationFee > 0 ? `<div class="price-line"><span>דמי ביטול</span><span>₪${formatPrice(order.cancellationFee)}</span></div>` : ''}
           ${order.status === 'cancelled' && typeof order.refundDue === 'number' && order.refundDue > 0 ? `
-          <div class="price-line discount"><span>${order.refundStatus === 'paid' ? 'הוחזר לך' : 'יוחזר לך'}</span><span>₪${esc(order.refundDue)}</span></div>
+          <div class="price-line discount"><span>${order.refundStatus === 'paid' ? 'הוחזר לך' : 'יוחזר לך'}</span><span>₪${formatPrice(order.refundDue)}</span></div>
           ${order.refundStatus !== 'paid' ? `<p class="form-hint">ההחזר מבוצע ידנית ע"י הצוות ויכול לקחת עד 5 ימי עסקים.</p>` : ''}
           ` : ''}
         </div>
@@ -988,10 +988,10 @@
           <h2>המוביל מצא פריטים נוספים</h2>
           <p class="form-hint">פריטים שנמצאו בבית ולא היו בהזמנה המקורית. ההובלה ממשיכה כרגיל בכל מקרה.</p>
           ${(order.loadGapItems ?? []).map(it =>
-            `<div class="price-line"><span>${esc(it.label ?? '')}${it.qty > 1 ? ` × ${esc(it.qty)}` : ''}</span><span>₪${esc(it.price ?? 0)}</span></div>`
+            `<div class="price-line"><span>${esc(it.label ?? '')}${it.qty > 1 ? ` × ${esc(it.qty)}` : ''}</span><span>₪${formatPrice(it.price ?? 0)}</span></div>`
           ).join('')}
-          <div class="price-total"><span>תוספת</span><strong>₪${esc(order.loadGapAmount)}</strong></div>
-          <button class="btn btn-primary btn-block" id="loadgap-pay-btn" style="margin-top:10px;">אשר ושלם ₪${esc(order.loadGapAmount)}</button>
+          <div class="price-total"><span>תוספת</span><strong>₪${formatPrice(order.loadGapAmount)}</strong></div>
+          <button class="btn btn-primary btn-block" id="loadgap-pay-btn" style="margin-top:10px;">אשר ושלם ₪${formatPrice(order.loadGapAmount)}</button>
           <button type="button" class="btn-text" id="loadgap-decline-btn" style="margin-top:8px;">דחה את התוספת</button>
           <div id="loadgap-error" role="alert"></div>
         </div>` : ''}
@@ -1003,7 +1003,7 @@
           ${slotOver ? `
           <div class="alert alert-info">מועד ההובלה חלף — צריך להזמין מחדש</div>` : `
           <div class="alert alert-info">ההזמנה נוצרה — נשאר רק לשלם כדי שמוביל יוכל לקחת אותה.</div>
-          <button class="btn btn-primary btn-block" id="pay-btn">שלם עכשיו — ₪${esc(total)}</button>
+          <button class="btn btn-primary btn-block" id="pay-btn">שלם עכשיו — ₪${formatPrice(total)}</button>
           <div id="pay-error" role="alert"></div>`}
           ${editHref ? `
           <a class="btn btn-secondary btn-block" id="edit-order-btn" href="${esc(editHref)}">ערוך את ההזמנה</a>
@@ -1021,7 +1021,7 @@
             <h2>ROZIC GUARD</h2>
             <p class="app-card-desc">כיסוי תכולה להובלה</p>
             <div class="price-line"><span>מספר פוליסה</span><span>ROZIC-${esc(order.id.slice(0, 8).toUpperCase())}</span></div>
-            <div class="price-line"><span>סכום כיסוי מקסימלי</span><span>₪${esc(INSURANCE_COVERAGE[order.serviceType] ?? 2000)}</span></div>
+            <div class="price-line"><span>סכום כיסוי מקסימלי</span><span>₪${formatPrice(INSURANCE_COVERAGE[order.serviceType] ?? 2000)}</span></div>
             <div class="price-line"><span>תוקף</span><span>${esc(order.scheduledDate ?? 'תאריך ההזמנה')}</span></div>
             <div class="price-line"><span>מבוטח</span><span>${esc(authState.profile.name ?? '—')}</span></div>
             <a class="btn btn-primary btn-block" style="margin-top:10px;" href="support-chat.html">פתח תביעה</a>
@@ -1181,7 +1181,7 @@
        * העבודה) נופלים להעתקה ללוח, כדי שהכפתור לא יעשה כלום בשקט.
        */
       document.getElementById('share-order-btn')?.addEventListener('click', async () => {
-        const text = `פרטי ההובלה שלנו\n\n${order.title || ''}${order.fromAddress ? `\nמ: ${order.fromAddress}` : ''}${order.toAddress ? `\nל: ${order.toAddress}` : ''}${order.scheduledDate ? `\n${order.scheduledDate}` : ''}${order.timeSlot ? ` · ${order.timeSlot}` : ''}\n₪${total}\n\nבוצע דרך ROZIC MOVE`;
+        const text = `פרטי ההובלה שלנו\n\n${order.title || ''}${order.fromAddress ? `\nמ: ${order.fromAddress}` : ''}${order.toAddress ? `\nל: ${order.toAddress}` : ''}${order.scheduledDate ? `\n${order.scheduledDate}` : ''}${order.timeSlot ? ` · ${order.timeSlot}` : ''}\n₪${formatPrice(total)}\n\nבוצע דרך ROZIC MOVE`;
         if (navigator.share) {
           try { await navigator.share({ title: 'פרטי ההובלה', text }); } catch {}
           return;
@@ -1395,7 +1395,7 @@
           box.innerHTML = String(err?.message) === 'no pending load-gap charge'
             ? '<div class="alert alert-info">הבקשה כבר נסגרה. רענן את הדף כדי לראות את המצב העדכני.</div>'
             : '<div class="alert alert-error">פתיחת התשלום נכשלה. נסה שוב.</div>';
-          btn.disabled = false; btn.textContent = `אשר ושלם ₪${order.loadGapAmount}`;
+          btn.disabled = false; btn.textContent = `אשר ושלם ₪${formatPrice(order.loadGapAmount)}`;
         }
       });
 
@@ -1468,7 +1468,7 @@
           } else {
             payErrBox.innerHTML = '<div class="alert alert-error">פתיחת התשלום נכשלה. נסה שוב.</div>';
           }
-          btn.disabled = false; btn.textContent = `שלם עכשיו — ₪${total}`;
+          btn.disabled = false; btn.textContent = `שלם עכשיו — ₪${formatPrice(total)}`;
         }
       });
 

@@ -1424,6 +1424,15 @@
             appliedItems.push(it);
           }
         }
+        // 10.12 (פאנל הדמה, P49) — שאלת גודל על פריט שכבר ברשימה הופכת ל"נוסף או אותו אחד". תאום ל-AIRoomScanScreen.
+        if (isTopUpScan) result.questions = result.questions.filter(q => {
+          const onHand = q.options.find(o => o.itemKey && (state.items[o.itemKey] || 0) > 0);
+          if (!onHand) return true;
+          if (!dupCheckQuestions.some(d => d.options[0].itemKey === onHand.itemKey)) {
+            dupCheckQuestions.push(buildDuplicateCheckQuestion(onHand.itemKey, onHand.qty, findItemAnywhere(onHand.itemKey)?.label || onHand.label));
+          }
+          return false;
+        });
         appliedItems.forEach(it => { state.items[it.itemKey] = (state.items[it.itemKey] || 0) + it.qty; });
         pendingQuestions = pendingQuestions.concat(result.questions, dupCheckQuestions);
         // ⚠️ 17.9 — מקביל ל-successBox/aiDone באפליקציה: בלי זה הסריקה
@@ -1737,6 +1746,10 @@
         const result = await chatAddItemsWithCatalog(catalog, 'הדירה', currentQuantities, message, historyForPrompt);
         result.items.forEach(applyItemAction);
         if (result.freeItems.length > 0) result.freeItems.forEach(applyFreeItem);
+        // 10.12 (פאנל הדמה, P50) — מי שכתב "עם מזרון" קיבל מזרון ואחר כך נשאל עליו. תאום ל-AIItemChat.
+        if (result.items.some(i => i.action !== 'remove' && i.itemKey.startsWith('mattress_'))) {
+          result.questions = result.questions.filter(q => !hasMattressOptions(q));
+        }
         pendingQuestions = pendingQuestions.concat(result.questions);
         chatHistory.push({ role: 'assistant', text: buildChatAutoReply(result) });
         renderQuestions();
@@ -2182,6 +2195,18 @@
     document.getElementById('from-floor').addEventListener('change', syncElevatorVisibility);
     document.getElementById('to-floor').addEventListener('change', syncElevatorVisibility);
     syncElevatorVisibility();
+
+    // 10.12 (פאנל הדמה, P53) — הסיכום החי קרא את הקומה והמעלית רק בלחיצה על "המשך", ולכן הסה"כ קפץ
+    // בין שלב 3 לסיכום. עכשיו כל שינוי בהן מתעדכן מיד בכרטיס ובפס התחתון.
+    for (const id of ['from-floor', 'to-floor', 'from-elevator', 'to-elevator']) {
+      document.getElementById(id).addEventListener('change', () => {
+        state.fromFloor = document.getElementById('from-floor').value;
+        state.toFloor = document.getElementById('to-floor').value;
+        state.fromElevator = document.getElementById('from-elevator').value === '1';
+        state.toElevator = document.getElementById('to-elevator').value === '1';
+        renderSidePrice();
+      });
+    }
 
     // ⚠️ 16.9 — רכיב כתובת ברמת האפליקציה (0.2). ראו address-autocomplete.js.
     mountAddressField({ prefix: 'from-address', authState });
