@@ -422,7 +422,21 @@ export function mountAddressField({ prefix, authState }) {
         selectAddressText(p.description, { verify: false });
         const details = await placeDetails(authUser, p.place_id, sessionToken);
         sessionToken = Math.random().toString(36).slice(2); // סוגר סשן חיוב — ראו ⚠️ 16.9 ב-AddressInput.tsx
-        const loc = details?.result?.geometry?.location;
+        let loc = details?.result?.geometry?.location;
+        // 11.12 — הצעה ברמת רחוב ("אבן גבירול 50, תל אביב") מחזירה נקודה עד קילומטרים מהבניין.
+        // מחפשים את הבניין עצמו: אותו יישוב, אותו מספר בית, ושם רחוב שמכיל או מוכל.
+        const house = p.description.match(/(?:^|\s)(\d{1,4}[א-ת]?)(?=,|$)/)?.[1];
+        const pickedComps = details?.result?.address_components ?? [];
+        if (loc && house && !pickedComps.some((c) => c.types?.includes('street_number'))) {
+          const exact = await geocode(p.description);
+          const num = exact?.components?.find((c) => c.types?.includes('street_number'))?.long_name;
+          const a = parseCityStreet(pickedComps);
+          const b = parseCityStreet(exact?.components ?? []);
+          if (num === house && a.city && a.city === b.city && a.street && b.street
+            && (b.street.includes(a.street) || a.street.includes(b.street))) {
+            loc = { lat: exact.lat, lng: exact.lon };
+          }
+        }
         if (loc && input.value.trim() === p.description.trim()) {
           input.dataset.lat = String(loc.lat);
           input.dataset.lng = String(loc.lng);
