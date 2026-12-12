@@ -793,7 +793,7 @@
     import { resizeImageToBase64 } from './image-resize.js';
     import { ensureAIPhotoConsent, ensureAITextConsent, maybePromptAIConsent } from './ai-consent.js';
     import { getScanConsent, publishScanPhotos } from './scan-photos.js';
-    import { mountAddressField, getAddressCityStreet } from './address-autocomplete.js';
+    import { mountAddressField, getAddressCityStreet, waitForAddress } from './address-autocomplete.js';
 
     // 14.9 — אורח רשאי לבנות הזמנה ולראות מחיר בלי חשבון. ההרשמה
     // נדרשת רק לפני התשלום. ראו guest-checkout.js לנימוק המלא.
@@ -2416,6 +2416,11 @@
       state.toAddress = document.getElementById('to-address').value.trim();
       // ⚠️ 63.5 — נקרא כאן, ברגע שהכתובת ננעלת לשלב הזה, לא בזמן ה-createOrder
       // עצמו: אם המשתמש חוזר לשדה ומקליד מחדש בלי לבחור הצעה, ה-dataset מתנקה.
+      // 12.12 — בחירת הצעה עוד נפתרת ברקע: בלי המתנה העיר והרחוב (ותוספת האזור) נעלים ריקים.
+      const contBtn = document.getElementById('delivery-continue-btn');
+      contBtn.disabled = true;
+      await Promise.all([waitForAddress('from-address'), waitForAddress('to-address')]);
+      contBtn.disabled = false;
       const fromCityStreet = getAddressCityStreet('from-address');
       const toCityStreet = getAddressCityStreet('to-address');
       state.fromCity = fromCityStreet?.city ?? null;
