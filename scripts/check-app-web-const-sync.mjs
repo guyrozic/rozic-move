@@ -170,21 +170,23 @@ const ENTRIES = [
       /MIN_ORDER_PRICE_AFTER_COUPON\s*=\s*(\d+)/, 'MIN_ORDER_PRICE_AFTER_COUPON')[1]),
   },
   {
-    name: 'סיסמה — אורך מינימלי בהרשמה',
+    // מ-26.11 (0dfd95a, הכרעת גיא) אין הרשמה במייל באתר, ולכן אין reg-password ב-login.html.
+    // המקום היחיד באתר שקובע סיסמה הוא החלפת סיסמה ב-settings.html, והוא נבדק מול האפליקציה.
+    name: 'סיסמה — אורך מינימלי (הרשמה באפליקציה / החלפת סיסמה באתר)',
     kind: 'inline-literal',
     app: () => Number(extract(HOVALOT_ROOT, 'src/screens/auth/RegisterScreen.tsx',
       /password\.length < (\d+)/, 'password min length')[1]),
-    web: () => Number(extract(WEB_ROOT, 'app/login.html',
-      /id="reg-password"[\s\S]{0,60}minlength="(\d+)"/, 'reg-password minlength')[1]),
+    web: () => Number(extract(WEB_ROOT, 'app/settings.html',
+      /next\.length < (\d+)/, 'new-password min length')[1]),
   },
   {
     name: 'סיסמה — חובה אות אנגלית + ספרה (לא רק אורך)',
     kind: 'inline-literal',
     app: () => extract(HOVALOT_ROOT, 'src/screens/auth/RegisterScreen.tsx',
       /!\/\[a-zA-Z\]\/\.test\(password\) \|\| !\/\[0-9\]\/\.test\(password\)/, 'password letter+digit check')[0],
-    web: () => extract(WEB_ROOT, 'app/login.html',
-      /!\/\[a-zA-Z\]\/\.test\(pw\) \|\| !\/\[0-9\]\/\.test\(pw\)/, 'password letter+digit check')[0]
-      .replace(/\bpw\b/g, 'password'),
+    web: () => extract(WEB_ROOT, 'app/settings.html',
+      /!\/\[a-zA-Z\]\/\.test\(next\) \|\| !\/\[0-9\]\/\.test\(next\)/, 'password letter+digit check')[0]
+      .replace(/\bnext\b/g, 'password'),
   },
   {
     name: 'שם מלא — מספר מילים מינימלי (שם פרטי + משפחה)',
