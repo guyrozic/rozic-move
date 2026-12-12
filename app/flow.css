@@ -735,7 +735,10 @@
 .flow-b .app-side .sum-go:disabled { opacity: .45; }
 
 /* ── הפס התחתון ─────────────────────────────────────────────────── */
+/* 12.12 (סבב QA 4) — `.app-layout` הוא שכבה z-index:2, והפס הדביק (z:auto)
+   צויר מתחתיו: כרטיס הקטלוג הפתוח כיסה את "המשך" והלחיצה נפלה עליו. */
 .flow-b .app-bottom-bar {
+  z-index: 3;
   background: rgba(255,255,255,.95);
   backdrop-filter: blur(12px);
   border-top: 1px solid var(--fl-line);
