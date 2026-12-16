@@ -190,6 +190,17 @@ export async function reverseGeocode(authUser, lat, lng) {
  * וישובים בלי רחוב). ראו המשימה ב-CLAUDE.md, סעיף ⚠️ הכרעת "אין
  * address_components".
  */
+/**
+ * 12.12 (סבב QA 3) — בחירת הצעה נפתרת ברקע (Place Details, ולכתובת ברמת רחוב גם geocode),
+ * 2-4 שניות. מי שלחץ "המשך" לפני כן נעל עיר ורחוב ריקים, וכך גם תוספת האזור במחיר.
+ * דפי ההזמנה ממתינים לזה לפני שהם קוראים את השדה.
+ */
+const pendingSelection = new WeakMap();
+export async function waitForAddress(prefix) {
+  const p = pendingSelection.get(document.getElementById(prefix));
+  if (p) await p.catch(() => {});
+}
+
 export function getAddressCityStreet(prefix) {
   const input = document.getElementById(prefix);
   const city = input?.dataset.city;
@@ -417,9 +428,15 @@ export function mountAddressField({ prefix, authState }) {
     `).join('');
     dropdown.hidden = false;
     dropdown.querySelectorAll('button').forEach((btn) => {
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', () => {
         const p = predictions[Number(btn.dataset.i)];
         selectAddressText(p.description, { verify: false });
+        pendingSelection.set(input, resolvePrediction(p));
+      });
+    });
+  }
+
+  async function resolvePrediction(p) {
         const details = await placeDetails(authUser, p.place_id, sessionToken);
         sessionToken = Math.random().toString(36).slice(2); // סוגר סשן חיוב — ראו ⚠️ 16.9 ב-AddressInput.tsx
         let loc = details?.result?.geometry?.location;
@@ -456,8 +473,6 @@ export function mountAddressField({ prefix, authState }) {
         } else {
           setBadge('warn', 'נבחרה כתובת — לא אומתה במדויק, אפשר להמשיך בכל זאת');
         }
-      });
-    });
   }
 
   const onInputDebounced = debounce((text) => {
