@@ -631,7 +631,7 @@
               ${dateLabel ? `<span class="order-row-date">${esc(dateLabel)}</span>` : ''}
             </div>
           </div>
-          <div class="order-row-price">₪${esc(customerTotalOf(o))}</div>
+          <div class="order-row-price">${o.status === 'pending_pricing' ? 'ממתין לתמחור' : `₪${esc(customerTotalOf(o))}`}</div>
         </a>`;
     }
 

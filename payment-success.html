@@ -454,8 +454,12 @@
       try {
         var paid = await pollPaid('orders', orderId, function (d) { return d.paymentStatus === 'paid'; });
         if (paid) {
-          setStatus('התשלום התקבל בהצלחה!', 'התשלום התקבל');
-          openEl.textContent = 'ההזמנה שלך אושרה.';
+          // 16.12 (הכרעה 18.9) — אותו נוסח כמו באפליקציה, עם מספר ההזמנה והסכום.
+          setStatus('התשלום התקבל, מחפשים לך מוביל', 'התשלום התקבל');
+          var parts = [];
+          if (lastPaidData && lastPaidData.orderNumber) parts.push('הזמנה #' + lastPaidData.orderNumber);
+          if (lastPaidData && typeof lastPaidData.price === 'number') parts.push('₪' + lastPaidData.price.toLocaleString('he-IL'));
+          openEl.textContent = parts.length ? parts.join(' · ') : 'ההזמנה שלך אושרה.';
           // מדידה: purchase רק אחרי שהשרת אישר paid (לא על ה-redirect), פעם אחת להזמנה.
           try {
             if (!sessionStorage.getItem('rm_purchase_' + orderId)) {

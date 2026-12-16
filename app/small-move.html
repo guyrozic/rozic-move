@@ -552,7 +552,7 @@
           <div class="app-card">
             <h2>חישוב מחיר</h2>
             <div class="price-lines" id="price-lines"></div>
-            <div class="price-total"><span>סה"כ לתשלום</span><strong id="price-total-value">₪0</strong></div>
+            <div class="price-total"><span id="price-total-label">סה"כ לתשלום</span><strong id="price-total-value">₪0</strong></div>
           </div>
 
           <div class="app-card cancel-policy">
@@ -2475,6 +2475,13 @@
         `<div class="price-line ${cls || ''}"><span>${label}</span><span>${val}</span></div>`
       ).join('');
       document.getElementById('price-total-value').textContent = `₪${formatPrice(p.totalPrice)}`;
+      // 16.12 (הכרעה 18.2) — פריט מיוחד: המחיר משוער בלי הפריט, והלחיצה שולחת לתמחור.
+      document.getElementById('price-total-label').textContent = state.freeItems.length > 0 ? 'מחיר משוער — בלי הפריט המיוחד' : 'סה"כ לתשלום';
+      { // לא נוגעים בטקסט בזמן שליחה (שם מוצגת ביטוי ההמתנה).
+        const sb = document.getElementById('submit-btn');
+        const t = sb.textContent.trim();
+        if (t === 'מעבר לתשלום' || t === 'שליחה לתמחור') sb.textContent = submitBtnLabel();
+      }
       if (state.freeItems.length > 0) {
         const names = state.freeItems.map(f => `${f.label} ×${f.qty}`).join(', ');
         document.getElementById('price-lines').innerHTML += `<div class="alert alert-info" style="margin-top:10px;">פריטים נוספים ללא תמחור אוטומטי: ${names}. הצוות שלנו יצור קשר עם הצעת מחיר.</div>`;
@@ -2614,6 +2621,9 @@
       }
     });
 
+    /** 16.12 (18.2) — תווית כפתור השליחה: פריט מיוחד ממתין לתמחור, אחרת תשלום. */
+    function submitBtnLabel() { return state.freeItems.length > 0 ? 'שליחה לתמחור' : 'מעבר לתשלום'; }
+
     document.getElementById('submit-btn').addEventListener('click', async () => {
       const btn = document.getElementById('submit-btn');
       const errBox = document.getElementById('submit-error');
@@ -2732,7 +2742,7 @@
         // הלקוח נשאר על הטופס, וכל מה שיערוך עכשיו לקראת ניסיון חוזר
         // חייב להמשיך להישמר. זה בדיוק ההפך מנתיב ההצלחה למטה.
         submitting = false;
-        btn.disabled = false; btn.textContent = 'מעבר לתשלום';
+        btn.disabled = false; btn.textContent = submitBtnLabel();
         errBox.innerHTML = '<div class="alert alert-error">לא קיבלנו אישור מהשרת. '
           + 'בדוק את החיבור ונסה שוב — ההזמנה לא נוצרה פעמיים גם אם תלחץ שוב.</div>';
       }, 20000);
@@ -2835,7 +2845,7 @@
         // שלנו ומשאיר אותו בלי מה לעשות; "לא הצלחנו לשמור" מדבר עלינו
         // ומזמין ניסיון נוסף. גיא דחה במפורש ניסוח-כשל ללקוח (18.8).
         errBox.innerHTML = '<div class="alert alert-error">לא הצלחנו לשמור את ההזמנה, נסה שוב.</div>';
-        btn.disabled = false; btn.textContent = 'מעבר לתשלום';
+        btn.disabled = false; btn.textContent = submitBtnLabel();
       }
     });
 
