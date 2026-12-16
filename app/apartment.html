@@ -1087,6 +1087,7 @@
       let floorSurcharge = 0;
       if (!state.fromElevator && fromFloorNum > 0) floorSurcharge += fromFloorNum * FLOOR_SURCHARGE_PER_FLOOR;
       if (!state.toElevator && toFloorNum > 0) floorSurcharge += toFloorNum * FLOOR_SURCHARGE_PER_FLOOR;
+      const floorsCount = (!state.fromElevator ? Math.max(0, fromFloorNum) : 0) + (!state.toElevator ? Math.max(0, toFloorNum) : 0); // P69: לתווית "N קומות × ₪X"
       const surge = getSurgePricing(parseDateApp(state.date), state.timeSlot);
       // v3: מינימום לבסיס ולפריטים, לפני ק"מ, קומות, מועד ואזור. במחירון של היום 0.
       const minCoreTopUp = Math.max(0, APARTMENT_MIN_CORE - (BASE_PRICE + afterDiscount));
@@ -1141,7 +1142,7 @@
       // לחסום אותו עכשיו ולא אחרי ששינוי מחירון יפתח אותו.
       const couponDiscount = couponInEffect ? Math.max(0, getDiscountAmount(baseTotal, couponInEffect)) : 0;
       const totalPrice = baseTotal - couponDiscount;
-      return { selected, itemsSubtotal, volumeDiscountRate, volumeDiscount, minCoreTopUp, travelCost, floorSurcharge, surge, surgeAmount, regionSurchargeRate, regionAmount, packingCalc, boxesEstimated, boxesQty, hasCustomerBoxes, insuranceAmount, packingAmount, craneCost, commissionAmount, baseTotal, couponDiscount, couponBelowMin, couponCode: couponInEffect ? couponInEffect.code : null, totalPrice };
+      return { selected, itemsSubtotal, volumeDiscountRate, volumeDiscount, minCoreTopUp, travelCost, floorSurcharge, floorsCount, surge, surgeAmount, regionSurchargeRate, regionAmount, packingCalc, boxesEstimated, boxesQty, hasCustomerBoxes, insuranceAmount, packingAmount, craneCost, commissionAmount, baseTotal, couponDiscount, couponBelowMin, couponCode: couponInEffect ? couponInEffect.code : null, totalPrice };
     }
 
     function renderSidePrice() {
@@ -2616,7 +2617,7 @@
       // לבדוק, וזו השורה היחידה בפירוט שנגזרת ממספר שהוא לא בחר.
       if (p.minCoreTopUp > 0) lines.push(['השלמה למחיר מינימום', `+₪${formatPrice(p.minCoreTopUp)}`]);
       if (p.travelCost > 0) lines.push([`נסיעה (${state.distance} ק"מ)`, `+₪${formatPrice(p.travelCost)}`]);
-      if (p.floorSurcharge > 0) lines.push(['תוספת קומות', `+₪${formatPrice(p.floorSurcharge)}`]);
+      if (p.floorSurcharge > 0) lines.push([p.floorsCount > 0 && p.floorsCount * FLOOR_SURCHARGE_PER_FLOOR === p.floorSurcharge ? `תוספת קומות (${p.floorsCount === 1 ? 'קומה אחת' : p.floorsCount + ' קומות'} × ₪${FLOOR_SURCHARGE_PER_FLOOR})` : 'תוספת קומות', `+₪${formatPrice(p.floorSurcharge)}`]);
       if (p.surge) lines.push([`תוספת ${p.surge.label} (+${p.surge.rate * 100}%)`, `+₪${formatPrice(p.surgeAmount)}`]);
       if (p.regionAmount > 0) lines.push([`תוספת אזור (+${Math.round(p.regionSurchargeRate * 100)}%)`, `+₪${formatPrice(p.regionAmount)}`]);
       if (state.hasInsurance) lines.push(['ביטוח תכולה', `+₪${formatPrice(p.insuranceAmount)}`]);
