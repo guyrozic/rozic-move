@@ -40,7 +40,7 @@ export const PILOT_BANNER_GENERAL_BODY =
   'אנחנו מתכננים להתחיל בפעילות סדירה בינואר. עד אז אפשר להכיר את השירות ולהתנסות בו, ' +
   'ומובילים כבר יכולים להירשם באפליקציה.';
 
-export const PILOT_BANNER_CUSTOMER_TITLE = 'עתידים לעלות לאוויר בינואר';
+export const PILOT_BANNER_CUSTOMER_TITLE = 'לקראת עלייה לאוויר';
 export const PILOT_BANNER_CUSTOMER_BODY =
   'עד אז אפשר להתנסות בכל הממשק ולבנות הזמנה מההתחלה ועד הסוף. ' +
   'הזמנות בשלב הזה הן להתנסות בלבד, איננו מתחייבים לבצע אותן, וכל תשלום שנגבה יוחזר במלואו.';
